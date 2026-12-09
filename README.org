@@ -737,6 +737,13 @@ In Org buffers =SPC m= offers:
 | e e                   | Org export dispatcher                              |
 | e h / e p / e d / e H | HTML / PDF / DOCX / Hugo                           |
 
+Typing =<sTAB= inserts an empty source block and immediately opens in-buffer
+completion after =#+begin_src =, using the same Corfu menu as ordinary code
+completion. Candidate languages are the Babel implementations loaded in this
+configuration. Choose one with the normal Corfu keys and =RET=; point then moves
+to the blank body line. Typing an unsupported language and pressing =RET= also
+moves to the body, leaving the header text intact.
+
 =SPC m Y= copies the active region, or the whole Org buffer, as Google Chat
 markup without changing the buffer or region. Headings become bold, lists keep
 their numbers/bullets, links become =label (URL)=, and inline code/code blocks
@@ -789,7 +796,8 @@ formatting requires the export-specific processor/style/toolchain to be chosen
 and verified. Do not assume one citation setup works identically in all formats.
 
 Babel enables Emacs Lisp, Python, shell, SQL, JavaScript and restclient when
-its packages are installed. =restclient= / =ob-restclient= supply HTTP blocks.
+its packages are installed. The =<sTAB= language menu reflects those loaded
+implementations; =restclient= / =ob-restclient= supply HTTP blocks.
 Execution confirmation remains enabled; exporting does not execute blocks.
 External interpreters/services remain your responsibility. Do not disable
 confirmation globally or trust third-party literate files automatically.
@@ -988,6 +996,9 @@ every supported language. The debug-capable examples are Python, JavaScript,
 TypeScript, Java, C and C++; YAML, SQL, YARA, Dockerfile, Compose, TSX, Bash and
 JSON exercise editing, LSP, tree-sitter and compilation only. Each example has
 its own =.projectile= marker and Dape configuration where applicable.
+=examples/anonbin= is a self-contained Flask + SQLite pastebin/upload project
+with its own =.venv=, pytest suite, Ruff/basedpyright config, and README with
+curl/RESTclient examples for exercising the full Python IDE workflow.
 
 ** Installing tools separately
 

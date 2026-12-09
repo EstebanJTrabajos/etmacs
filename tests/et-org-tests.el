@@ -895,3 +895,50 @@
 (ert-deftest et/org-chat-command-is-bound ()
   (should (eq (lookup-key et/org-map (kbd "Y"))
               'et/org-copy-as-google-chat)))
+
+(ert-deftest et/org-improvements-installed-and-expands-source-template ()
+  (should (memq #'et/org-improvements-tab org-tab-first-hook))
+  (with-temp-buffer
+    (org-mode)
+    (insert "<s")
+    (let (captured)
+      (cl-letf (((symbol-function 'et/org-improvements-select-language)
+                 (lambda (language-start body)
+                   (setq captured (list language-start
+                                        (marker-position body))))))
+        (should (et/org-improvements-tab)))
+      (should (equal (buffer-string) "#+begin_src \n\n#+end_src"))
+      (should captured)
+      (should (equal (car captured) (point)))
+      (should (equal (buffer-substring-no-properties
+                      (line-beginning-position) (point))
+                     "#+begin_src "))
+      (should (= (cadr captured) (1+ (car captured)))))))
+
+(ert-deftest et/org-improvements-finishes-at-blank-body-line ()
+  (with-temp-buffer
+    (org-mode)
+    (insert "<s")
+    (let (body)
+      (cl-letf (((symbol-function 'et/org-improvements-select-language)
+                 (lambda (_language-start marker) (setq body marker))))
+        (et/org-improvements-tab))
+      (insert "python")
+      (et/org-improvements--finish-language body)
+      (should (equal (buffer-string)
+                     "#+begin_src python\n\n#+end_src"))
+      (should (= (line-number-at-pos) 2))
+      (should (equal (buffer-substring-no-properties
+                      (line-beginning-position) (line-end-position))
+                     "")))))
+
+(ert-deftest et/org-improvements-language-candidates-include-loaded-and-custom ()
+  (require 'ob-emacs-lisp)
+  (let ((org-babel-load-languages '((emacs-lisp . t) (not-installed . t))))
+    (should (member "emacs-lisp" (et/org-improvements-babel-languages)))
+    (should-not (member "not-installed"
+                        (et/org-improvements-babel-languages))))
+  (let ((table (et/org-improvements--language-table)))
+    (should (member "python" (all-completions "" table)))
+    (should (equal (all-completions "my-custom-language" table)
+                   '("my-custom-language")))))
